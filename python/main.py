@@ -1,13 +1,27 @@
-import psutil
-from PyLibreHardwareMonitor import Computer
+import time
 
-computer = Computer(IsCpuEnabled=True)
+from system_monitor import SystemMonitor
 
 
-cpu_usage = psutil.cpu_percent(interval=1)
-memory = psutil.virtual_memory()
-ram_used_gb = memory.used / (1024**3)
+def main() -> None:
+    print("Initializing, please wait...")
+    system = SystemMonitor()
 
-print(computer.cpu)
+    try:
+        while True:
+            # Start measuring execution time
+            start_time = time.perf_counter()
+            cpu, ram, temp = system.get_all_readings()
 
-print(f"CPU: {cpu_usage:.1f}% | RAM: {ram_used_gb:.2f} GB")
+            print(f"CPU: {cpu:.1f}% | RAM: {ram:.2f} GB | Temperature: {temp:.1f} °C")
+
+            # Rather than using fixed time.sleep(1), get the execution time of retrieving
+            # data and subtract from 1 to ensure the values are outputted at 1Hz
+            elapsed = time.perf_counter() - start_time
+            time.sleep(max(0, 1.0 - elapsed))
+    except KeyboardInterrupt:
+        print("Stopping...")
+
+
+if __name__ == "__main__":
+    main()
