@@ -9,5 +9,8 @@ class ArduinoCommunication:
 
     def send_data(self, data: str) -> None: ...
 
+    def receive_data(self) -> str | None: ...
+
     @staticmethod
-    def format_values(cpu: float, ram: float, temp: float) -> str: ...
+    def format_values(cpu: float, ram: float, temp: float) -> str:
+        return f"{cpu:.1f},{ram:.2f},{temp:.1f}\n"

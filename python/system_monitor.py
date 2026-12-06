@@ -1,7 +1,7 @@
 import psutil
 from PyLibreHardwareMonitor import Computer
 
-# Use -1.0 over None for easier communication with Arduino
+# Use -1 over None for easier communication with Arduino
 TEMP_UNAVAILABLE = -1.0
 
 
@@ -48,4 +48,4 @@ class SystemMonitor:
         Gets the current CPU usage, RAM usage, and average temperature of the device in a single tuple, stored respectively,
         using the methods available individually in `SystemMonitor`.
         """
-        return (self.get_cpu_usage(), self.get_ram_usage(), self.get_cpu_temperature())
+        return self.get_cpu_usage(), self.get_ram_usage(), self.get_cpu_temperature()
