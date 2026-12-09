@@ -2,24 +2,15 @@
 #include <U8g2lib.h>
 #include <Wire.h>
 
+#include "Button.h"
+
 U8G2_SH1106_128X64_NONAME_1_HW_I2C oled(
     U8G2_R0,
     U8X8_PIN_NONE
 );
 
-const unsigned long DEBOUNCE_DELAY = 30;
-
-const int powerBtnPin = 2;
-const int nextBtnPin = 3;
-
-int lastPowerBtnReading = HIGH;
-int lastNextBtnReading = HIGH;
-
-int powerBtnState = HIGH;
-int nextBtnState = HIGH;
-
-unsigned long lastPowerBtnChange = 0;
-unsigned long lastNextBtnChange = 0;
+Button powerButton(2);
+Button nextButton(3);
 
 enum Screen {
     SYSTEM_SCREEN,
@@ -37,8 +28,8 @@ float tempC = 68.9;
 bool fanOn = false;
 
 void setup() {
-    pinMode(powerBtnPin, INPUT_PULLUP);
-    pinMode(nextBtnPin, INPUT_PULLUP);
+    powerButton.initialize();
+    nextButton.initialize();
 
     oled.setBusClock(400000);
     oled.begin();
@@ -48,53 +39,31 @@ void setup() {
 }
 
 void updateButtons() {
-    int powerBtnReading = digitalRead(powerBtnPin);
-    int nextBtnReading = digitalRead(nextBtnPin);
+    powerButton.update();
+    nextButton.update();
 
-    if (powerBtnReading != lastPowerBtnReading) {
-        lastPowerBtnChange = millis();
-        lastPowerBtnReading = powerBtnReading;
-    }
+    if (powerButton.wasPressed()) {
+        if (screenSleeping) {
+            currentScreen = SYSTEM_SCREEN;
+            screenNeedsUpdate = true;
 
-    if (millis() - lastPowerBtnChange >= DEBOUNCE_DELAY) {
-        if (powerBtnReading != powerBtnState) {
-            powerBtnState = powerBtnReading;
-
-            if (powerBtnState == LOW) {
-                if (screenSleeping) {
-                    currentScreen = SYSTEM_SCREEN;
-                    screenNeedsUpdate = true;
-
-                    oled.setPowerSave(0);
-                    screenSleeping = false;
-                } else if (currentScreen != POWER_CONFIRMATION_SCREEN) {
-                    currentScreen = POWER_CONFIRMATION_SCREEN;
-                    screenNeedsUpdate = true;
-                } else {
-                    oled.setPowerSave(1);
-                    screenSleeping = true;
-                }
-            }
+            oled.setPowerSave(0);
+            screenSleeping = false;
+        } else if (currentScreen != POWER_CONFIRMATION_SCREEN) {
+            currentScreen = POWER_CONFIRMATION_SCREEN;
+            screenNeedsUpdate = true;
+        } else {
+            oled.setPowerSave(1);
+            screenSleeping = true;
         }
     }
 
-    if (nextBtnReading != lastNextBtnReading) {
-        lastNextBtnChange = millis();
-        lastNextBtnReading = nextBtnReading;
-    }
-
-    if (millis() - lastNextBtnChange >= DEBOUNCE_DELAY) {
-        if (nextBtnReading != nextBtnState) {
-            nextBtnState = nextBtnReading;
-
-            if (nextBtnState == LOW) {
-                if (currentScreen != POWER_CONFIRMATION_SCREEN) {
-                    // Do something
-                } else {
-                    currentScreen = SYSTEM_SCREEN;
-                    screenNeedsUpdate = true;
-                }
-            }
+    if (nextButton.wasPressed()) {
+        if (currentScreen != POWER_CONFIRMATION_SCREEN) {
+            // Do something
+        } else {
+            currentScreen = SYSTEM_SCREEN;
+            screenNeedsUpdate = true;
         }
     }
 }
